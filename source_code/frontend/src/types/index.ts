@@ -62,6 +62,9 @@ export interface PostListItem {
   tags: Tag[];
   status: PostStatus;
   comment_count: number;
+  vote_score: number;
+  user_vote: 1 | -1 | null;
+  is_bookmarked: boolean;
   created_at: string;
   updated_at: string;
 }

@@ -14,6 +14,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { useTheme } from '@/context/ThemeContext';
 import {
   Code2,
   Search,
@@ -24,10 +25,14 @@ import {
   X,
   ChevronDown,
   BookOpen,
+  Sun,
+  Moon,
+  Bookmark,
 } from 'lucide-react';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -63,10 +68,11 @@ export default function Navbar() {
     <nav
       className="fixed top-0 left-0 right-0 z-50"
       style={{
-        background: 'rgba(15, 23, 42, 0.85)',
+        background: 'var(--nav-bg)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
-        borderBottom: '1px solid rgba(148, 163, 184, 0.12)',
+        borderBottom: '1px solid var(--border)',
+        transition: 'background 0.3s ease',
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -110,6 +116,22 @@ export default function Navbar() {
 
           {/* ---- Desktop Actions ---- */}
           <div className="hidden md:flex items-center gap-3">
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-lg transition-all duration-200"
+              style={{
+                color: 'var(--text-muted)',
+                border: '1px solid var(--border)',
+              }}
+              aria-label="Toggle theme"
+              title={theme === 'dark' ? 'Chuyển sang Light Mode' : 'Chuyển sang Dark Mode'}
+            >
+              {theme === 'dark'
+                ? <Sun className="w-4 h-4" />
+                : <Moon className="w-4 h-4" />}
+            </button>
+
             {isAuthenticated ? (
               <>
                 {/* Write Post button */}
@@ -180,6 +202,17 @@ export default function Navbar() {
                       >
                         <BookOpen className="w-4 h-4" />
                         Bài viết của tôi
+                      </Link>
+                      <Link
+                        href="/saved"
+                        onClick={() => setIsUserMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-3 text-sm transition-colors"
+                        style={{ color: 'var(--text-secondary)' }}
+                        onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(99, 102, 241, 0.1)')}
+                        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                      >
+                        <Bookmark className="w-4 h-4" />
+                        Bài đã lưu
                       </Link>
                       <div className="divider m-0" style={{ margin: '0' }} />
                       <button

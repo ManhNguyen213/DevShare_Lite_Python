@@ -193,6 +193,32 @@ export const tagsApi = {
   list: () => api.get<Tag[]>('/api/tags/'),
 };
 
+/** Vote endpoints */
+export const votesApi = {
+  /** Cast an upvote (+1) or downvote (-1) on a post */
+  vote: (slug: string, value: 1 | -1) =>
+    api.post<{ vote_score: number; user_vote: 1 | -1 }>(`/api/posts/${slug}/vote/`, { value }),
+
+  /** Remove the current user's vote from a post */
+  removeVote: (slug: string) =>
+    api.delete<{ vote_score: number; user_vote: null }>(`/api/posts/${slug}/vote/`),
+};
+
+/** Bookmark endpoints */
+export const bookmarksApi = {
+  /** Add a post to the current user's bookmarks */
+  add: (slug: string) =>
+    api.post<{ is_bookmarked: boolean }>(`/api/posts/${slug}/bookmark/`),
+
+  /** Remove a post from the current user's bookmarks */
+  remove: (slug: string) =>
+    api.delete<{ is_bookmarked: boolean }>(`/api/posts/${slug}/bookmark/`),
+
+  /** List all bookmarked posts for the current user (paginated) */
+  list: (params?: Record<string, string | number>) =>
+    api.get<PaginatedResponse<{ id: number; post: PostListItem; created_at: string }>>('/api/bookmarks/', { params }),
+};
+
 /** User profile endpoints */
 export const usersApi = {
   getProfile: (username: string) =>

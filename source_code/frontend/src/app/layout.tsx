@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
+import { ThemeProvider } from '@/context/ThemeContext';
 import Navbar from '@/components/layout/Navbar';
 
 export const metadata: Metadata = {
@@ -28,14 +29,16 @@ export default function RootLayout({
   return (
     <html lang="vi">
       <body>
-        <AuthProvider>
-          {/* Navigation bar — always visible */}
-          <Navbar />
-          {/* Main content area with top padding for fixed navbar */}
-          <main className="min-h-screen pt-16">
-            {children}
-          </main>
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            {/* Navigation bar — always visible */}
+            <Navbar />
+            {/* Main content area with top padding for fixed navbar */}
+            <main className="min-h-screen pt-16">
+              {children}
+            </main>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -23,6 +23,28 @@
   --border-accent: rgba(99, 102, 241, 0.4);
   --glass-bg: rgba(30, 41, 59, 0.7);
   --glass-border: rgba(148, 163, 184, 0.15);
+  --nav-bg: rgba(15, 23, 42, 0.85);
+  --card-bg: rgba(30, 41, 59, 0.6);
+  --input-bg: rgba(15, 23, 42, 0.8);
+  --vote-up: #34d399;
+  --vote-down: #f87171;
+}
+
+/* ---- Light Mode Overrides ---- */
+[data-theme="light"] {
+  --bg-primary: #f1f5f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --border: rgba(15, 23, 42, 0.12);
+  --border-accent: rgba(99, 102, 241, 0.5);
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(15, 23, 42, 0.1);
+  --nav-bg: rgba(255, 255, 255, 0.9);
+  --card-bg: rgba(255, 255, 255, 0.9);
+  --input-bg: rgba(241, 245, 249, 0.9);
 }
 
 /* ---- Base Styles ---- */
@@ -45,6 +67,7 @@
     font-family: 'Inter', system-ui, sans-serif;
     min-height: 100vh;
     line-height: 1.6;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   /* Selection highlight */
@@ -138,7 +161,7 @@
   /* Input field */
   .input-field {
     @apply w-full px-4 py-3 rounded-xl text-sm outline-none transition-all duration-200;
-    background: rgba(15, 23, 42, 0.8);
+    background: var(--input-bg);
     border: 1px solid var(--border);
     color: var(--text-primary);
   }

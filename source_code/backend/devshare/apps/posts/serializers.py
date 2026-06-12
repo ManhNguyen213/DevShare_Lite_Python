@@ -7,7 +7,7 @@ Includes strict validation and author-only write permissions enforcement.
 
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import Tag, Post, Comment
+from .models import Tag, Post, Comment, Vote, Bookmark
 
 User = get_user_model()
 
@@ -111,12 +111,18 @@ class PostListSerializer(serializers.ModelSerializer):
     comment_count = serializers.SerializerMethodField()
     # Truncated preview of the Markdown content (first 200 chars)
     excerpt = serializers.SerializerMethodField()
+    # Vote & Bookmark fields
+    vote_score = serializers.SerializerMethodField()
+    user_vote = serializers.SerializerMethodField()
+    is_bookmarked = serializers.SerializerMethodField()
 
     class Meta:
         model = Post
         fields = [
             'id', 'slug', 'title', 'excerpt', 'author',
-            'tags', 'status', 'comment_count', 'created_at', 'updated_at'
+            'tags', 'status', 'comment_count',
+            'vote_score', 'user_vote', 'is_bookmarked',
+            'created_at', 'updated_at'
         ]
 
     def get_comment_count(self, obj):
@@ -125,6 +131,28 @@ class PostListSerializer(serializers.ModelSerializer):
     def get_excerpt(self, obj):
         """Return first 200 characters of content as plain text preview."""
         return obj.content[:200] + ('...' if len(obj.content) > 200 else '')
+
+    def get_vote_score(self, obj):
+        """Return the total vote score of the post."""
+        return obj.vote_score
+
+    def get_user_vote(self, obj):
+        """Return the current user's vote (+1, -1, or None)."""
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            try:
+                vote = Vote.objects.get(user=request.user, post=obj)
+                return vote.value
+            except Vote.DoesNotExist:
+                pass
+        return None
+
+    def get_is_bookmarked(self, obj):
+        """Return True if the current user has bookmarked this post."""
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            return Bookmark.objects.filter(user=request.user, post=obj).exists()
+        return False
 
 
 class PostDetailSerializer(serializers.ModelSerializer):
@@ -143,18 +171,45 @@ class PostDetailSerializer(serializers.ModelSerializer):
         default=list,
     )
     comment_count = serializers.SerializerMethodField()
+    # Vote & Bookmark fields
+    vote_score = serializers.SerializerMethodField()
+    user_vote = serializers.SerializerMethodField()
+    is_bookmarked = serializers.SerializerMethodField()
 
     class Meta:
         model = Post
         fields = [
             'id', 'slug', 'title', 'content', 'author',
             'tags', 'tag_names', 'status', 'comment_count',
+            'vote_score', 'user_vote', 'is_bookmarked',
             'created_at', 'updated_at'
         ]
         read_only_fields = ['id', 'slug', 'author', 'created_at', 'updated_at']
 
     def get_comment_count(self, obj):
         return obj.comments.filter(parent__isnull=True).count()
+
+    def get_vote_score(self, obj):
+        """Return the total vote score of the post."""
+        return obj.vote_score
+
+    def get_user_vote(self, obj):
+        """Return the current user's vote (+1, -1, or None)."""
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            try:
+                vote = Vote.objects.get(user=request.user, post=obj)
+                return vote.value
+            except Vote.DoesNotExist:
+                pass
+        return None
+
+    def get_is_bookmarked(self, obj):
+        """Return True if the current user has bookmarked this post."""
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            return Bookmark.objects.filter(user=request.user, post=obj).exists()
+        return False
 
     def validate_title(self, value):
         """Ensure title is not empty and has reasonable length."""
@@ -208,3 +263,16 @@ class PostDetailSerializer(serializers.ModelSerializer):
         if tag_names is not None:
             self._set_tags(instance, tag_names)
         return instance
+
+
+# ---------------------------------------------------------------------------
+# Bookmark Serializer (for /api/bookmarks/ list endpoint)
+# ---------------------------------------------------------------------------
+
+class BookmarkedPostSerializer(serializers.ModelSerializer):
+    """Serializer for bookmarked posts — wraps PostListSerializer."""
+    post = PostListSerializer(read_only=True)
+
+    class Meta:
+        model = Bookmark
+        fields = ['id', 'post', 'created_at']
